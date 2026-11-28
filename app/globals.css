@@ -1,26 +1,84 @@
 @import "tailwindcss";
 
+/* Palette: formal navy and slate on a white card surface. Status colours are
+   reserved for meaning (red = urgent, green = done, amber = waiting).
+   (Token names such as "hivis" are kept for the accent colour so components need no renaming.) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --concrete: #e6eaf0;
+  --paper: #ffffff;
+  --ink: #14213d;
+  --ink-soft: #4b5768;
+  --line: #cbd3de;
+  --hivis: #1f3a68;
+  --hivis-deep: #162b4f;
+  --signal: #b42318;
+  --signal-tint: #fbe4e1;
+  --go: #1e7a4c;
+  --go-tint: #dcf1e5;
+  --wait: #9a5a00;
+  --wait-tint: #fdebc8;
+  --info: #1f5fa8;
+  --info-tint: #dce9f7;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-concrete: var(--concrete);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-hivis: var(--hivis);
+  --color-hivis-deep: var(--hivis-deep);
+  --color-signal: var(--signal);
+  --color-signal-tint: var(--signal-tint);
+  --color-go: var(--go);
+  --color-go-tint: var(--go-tint);
+  --color-wait: var(--wait);
+  --color-wait-tint: var(--wait-tint);
+  --color-info: var(--info);
+  --color-info-tint: var(--info-tint);
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-display: Georgia, "Times New Roman", Times, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--concrete);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
 }
-
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.5;
 }
+
+/* Visible keyboard focus everywhere */
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgb(31 58 104 / 0.35);
+}
+
+/* Accent bar: used on urgent safety items and on the sign-in page */
+.hazard-tape { background: var(--signal); }
+.brand-rule { background: var(--hivis); }
+
+/* Progress track marked like a surveyor's rule */
+.rule-track {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgb(20 33 61 / 0.18) calc(10% - 1px) 10%),
+    var(--paper);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pop-in { animation: pop-in 0.18s ease-out; }
+  @keyframes pop-in { from { transform: scale(0.97); opacity: 0.4; } to { transform: none; opacity: 1; } }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  html, body { background: #fff !important; }
+}
+
+/* Wallpaper chosen on the Appearance page (set on <html> by a tiny script, see layout.tsx) */
+html[data-wallpaper] { background-attachment: fixed; background-size: cover; background-position: center; }
