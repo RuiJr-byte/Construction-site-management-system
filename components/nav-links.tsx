@@ -2,7 +2,23 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  Bell, Building2, ClipboardCheck, House, ListChecks, Palette, ScanLine, Settings, ShieldAlert,
+  type LucideIcon,
+} from "lucide-react";
 import type { NavItem } from "@/lib/nav";
+
+const icons: Record<string, LucideIcon> = {
+  "/dashboard": House,
+  "/attendance/scan": ScanLine,
+  "/attendance": ClipboardCheck,
+  "/project": Building2,
+  "/activities": ListChecks,
+  "/safety": ShieldAlert,
+  "/notifications": Bell,
+  "/admin": Settings,
+  "/appearance": Palette,
+};
 
 export function NavLinks({ items, unread }: { items: NavItem[]; unread: number }) {
   const path = usePathname();
@@ -16,26 +32,42 @@ export function NavLinks({ items, unread }: { items: NavItem[]; unread: number }
   return (
     <nav
       aria-label="Main"
-      className="no-print fixed inset-x-0 bottom-0 z-20 border-t border-ink bg-ink md:static md:rounded-lg md:border md:border-line md:bg-paper md:p-2 md:shadow-sm"
+      className="no-print fixed inset-x-0 bottom-0 z-(--z-nav) border-t border-steel-deep bg-steel-deep pb-[env(safe-area-inset-bottom)] md:static md:rounded-xl md:border md:border-line md:bg-paper md:p-2 md:pb-2 md:shadow-[0_1px_2px_rgb(16_38_46/0.06)]"
     >
-      <ul className="flex overflow-x-auto md:flex-col md:gap-1 md:overflow-visible">
+      <ul className="flex snap-x overflow-x-auto md:flex-col md:gap-0.5 md:overflow-visible">
         {items.map((item) => {
           const on = item.href === best;
+          const Icon = icons[item.href] ?? House;
+          const count = item.href === "/notifications" && unread > 0 ? (unread > 99 ? "99+" : String(unread)) : null;
+          // Appearance lives in the top bar on phones, so the bottom bar keeps room for daily tasks.
+          const phoneHidden = item.href === "/appearance";
           return (
-            <li key={item.href} className="min-w-[5.5rem] flex-1 md:min-w-0">
+            <li key={item.href} className={`min-w-[4.5rem] flex-1 snap-start md:min-w-0 ${phoneHidden ? "hidden md:block" : ""}`}>
               <Link
                 href={item.href}
                 aria-current={on ? "page" : undefined}
-                className={`flex min-h-14 items-center justify-center gap-2 px-2 text-center text-[0.95rem] font-semibold leading-tight md:min-h-12 md:justify-start md:rounded-md md:px-3 md:text-base ${
+                className={`group flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-center text-[0.8rem] font-semibold leading-tight transition-colors duration-150 md:min-h-12 md:flex-row md:justify-start md:gap-3 md:rounded-lg md:px-3 md:text-base ${
                   on
-                    ? "bg-hivis text-white"
-                    : "text-paper hover:bg-ink-soft md:text-ink md:hover:bg-concrete"
+                    ? "text-white md:bg-hivis md:text-ink"
+                    : "text-white/80 hover:text-white md:text-ink md:hover:bg-steel-tint/70"
                 }`}
               >
-                {item.label}
-                {item.href === "/notifications" && unread > 0 ? (
-                  <span className="rounded-full bg-signal px-2 text-sm font-bold text-white" aria-label={`${unread} unread`}>
-                    {unread > 99 ? "99+" : unread}
+                <span
+                  className={`relative grid h-7 w-12 place-items-center rounded-full transition-colors duration-150 md:h-auto md:w-auto md:bg-transparent ${
+                    on ? "bg-hivis text-ink" : ""
+                  }`}
+                >
+                  <Icon className="size-5" strokeWidth={on ? 2.4 : 2} aria-hidden />
+                  {count ? (
+                    <span className="absolute -right-1 -top-1.5 min-w-5 rounded-full bg-signal px-1.5 text-xs font-bold leading-5 text-white ring-2 ring-steel-deep md:hidden" aria-hidden>
+                      {count}
+                    </span>
+                  ) : null}
+                </span>
+                <span>{item.label}</span>
+                {count ? (
+                  <span className="ml-auto hidden rounded-full bg-signal px-2 text-sm font-bold text-white md:inline" aria-label={`${count} unread`}>
+                    {count}
                   </span>
                 ) : null}
               </Link>

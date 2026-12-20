@@ -6,8 +6,46 @@ import { fmtDate, fmtDateTime, fmtTime, todayIn, label } from "@/lib/format";
 import type { Activity, AttendanceRow, SafetyReport, Summary } from "@/lib/types";
 import {
   ActivityBadge, Card, LinkButton, PageHeader, ProgressBar,
-  SafetyBadge, SectionTitle, SeverityBadge, Stat, SyncBadge, btn, SafetyReminder,
+  SafetyBadge, SectionTitle, SeverityBadge, Stat, SyncBadge, SafetyReminder, IconDot,
 } from "@/components/ui";
+import { ArrowRight, Bell, ListChecks, ScanLine, TriangleAlert, type LucideIcon } from "lucide-react";
+
+const sectionLink = "inline-flex min-h-11 shrink-0 whitespace-nowrap items-center gap-1 font-semibold text-steel underline-offset-4 hover:underline";
+
+/** Big task button on the worker home: icon, title, one line of help, arrow. */
+function TaskButton({ href, icon: Icon, title, help, tone }: { href: string; icon: LucideIcon; title: string; help: string; tone: "hivis" | "steel" }) {
+  const look = tone === "hivis"
+    ? "bg-hivis text-ink border-hivis-deep hover:bg-hivis-deep"
+    : "bg-steel text-white border-steel-deep hover:bg-steel-deep";
+  const dot = tone === "hivis" ? "bg-ink/10" : "bg-white/15";
+  return (
+    <Link href={href} className={`group flex min-h-24 items-center gap-4 rounded-xl border px-4 py-4 transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] motion-reduce:active:scale-100 ${look}`}>
+      <span className={`grid size-14 shrink-0 place-items-center rounded-full ${dot}`} aria-hidden><Icon className="size-7" /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-[1.75rem] font-bold uppercase leading-none tracking-wide">{title}</span>
+        <span className="mt-1 block font-medium leading-snug opacity-90">{help}</span>
+      </span>
+      <ArrowRight className="size-6 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-0.5" aria-hidden />
+    </Link>
+  );
+}
+
+/** Quick action tile on the staff home. */
+function QuickAction({ href, icon: Icon, children, primary = false }: { href: string; icon: LucideIcon; children: string; primary?: boolean }) {
+  return (
+    <Link
+      href={href}
+      className={`flex min-h-14 items-center gap-3 rounded-xl border px-3 font-semibold leading-tight transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100 ${
+        primary ? "border-hivis-deep bg-hivis text-ink hover:bg-hivis-deep" : "border-line bg-paper text-ink hover:border-ink/30 hover:bg-steel-tint/50"
+      }`}
+    >
+      <span className={`grid size-9 shrink-0 place-items-center rounded-full ${primary ? "bg-ink/10" : "bg-steel-tint text-steel"}`} aria-hidden>
+        <Icon className="size-[1.15rem]" />
+      </span>
+      {children}
+    </Link>
+  );
+}
 
 export const metadata: Metadata = { title: "Home" };
 
@@ -38,14 +76,8 @@ async function WorkerHome({ name }: { name: string }) {
       <PageHeader title={`Hello, ${name}`} subtitle={ctx.project.name} />
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Link href="/attendance/scan" className={`${btn.primary} min-h-24 flex-col text-2xl`}>
-          <span className="font-display text-2xl font-bold">{onSite ? "Check out" : "Check in"}</span>
-          <span className="text-base font-medium">Scan the site QR code</span>
-        </Link>
-        <Link href="/safety/new" className={`${btn.dark} min-h-24 flex-col`}>
-          <span className="font-display text-2xl font-bold">Report a hazard</span>
-          <span className="text-base font-medium">Unsafe condition, near miss or accident</span>
-        </Link>
+        <TaskButton href="/attendance/scan" icon={ScanLine} tone="hivis" title={onSite ? "Check out" : "Check in"} help="Scan the site QR code" />
+        <TaskButton href="/safety/new" icon={TriangleAlert} tone="steel" title="Report a hazard" help="Unsafe condition, near miss or accident" />
       </div>
 
       <Card>
@@ -64,18 +96,23 @@ async function WorkerHome({ name }: { name: string }) {
       </Card>
 
       <Card>
-        <SectionTitle action={<Link href="/safety" className="font-semibold underline underline-offset-4">All my reports</Link>}>
+        <SectionTitle action={<Link href="/safety" className={sectionLink}>All my reports</Link>}>
           Your open safety reports
         </SectionTitle>
         {(reports as SafetyReport[] | null)?.length ? (
-          <ul className="divide-y-2 divide-ink/10">
+          <ul className="divide-y divide-line">
             {(reports as SafetyReport[]).map((r) => (
-              <li key={r.id} className="py-2">
-                <Link href={`/safety/${r.id}`} className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold">{r.ref} · {label(r.type)}</span>
-                  <SafetyBadge status={r.status} />
+              <li key={r.id}>
+                <Link href={`/safety/${r.id}`} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-concrete/70">
+                  <IconDot tone="wait"><TriangleAlert /></IconDot>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold">{r.ref} · {label(r.type)}</span>
+                      <SafetyBadge status={r.status} />
+                    </span>
+                    <span className="block truncate text-ink-soft">{r.location}</span>
+                  </span>
                 </Link>
-                <p className="truncate text-ink-soft">{r.location}</p>
               </li>
             ))}
           </ul>
@@ -119,23 +156,28 @@ async function StaffHome({ name }: { name: string }) {
       />
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Link href="/attendance/scan" className={btn.primary}>Scan QR code</Link>
-        <Link href="/safety/new" className={btn.dark}>Report a hazard</Link>
-        <Link href="/activities" className={btn.ghost}>Update progress</Link>
-        <Link href="/notifications" className={btn.ghost}>Notifications</Link>
+        <QuickAction href="/attendance/scan" icon={ScanLine} primary>Scan QR code</QuickAction>
+        <QuickAction href="/safety/new" icon={TriangleAlert}>Report a hazard</QuickAction>
+        <QuickAction href="/activities" icon={ListChecks}>Update progress</QuickAction>
+        <QuickAction href="/notifications" icon={Bell}>Notifications</QuickAction>
       </div>
 
       {urgent.length > 0 ? (
         <Card urgent>
           <SectionTitle>Urgent safety reports ({urgent.length})</SectionTitle>
-          <ul className="divide-y-2 divide-ink/10">
+          <ul className="divide-y divide-line">
             {urgent.map((r) => (
-              <li key={r.id} className="py-2">
-                <Link href={`/safety/${r.id}`} className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold">{r.ref} · {label(r.type)} · {r.location}</span>
-                  <span className="flex gap-2"><SeverityBadge severity={r.severity} /><SafetyBadge status={r.status} /></span>
+              <li key={r.id}>
+                <Link href={`/safety/${r.id}`} className="-mx-2 flex items-start gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-signal-tint/50">
+                  <IconDot tone="signal"><TriangleAlert /></IconDot>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold">{r.ref} · {label(r.type)} · {r.location}</span>
+                      <span className="flex gap-2"><SeverityBadge severity={r.severity} /><SafetyBadge status={r.status} /></span>
+                    </span>
+                    <span className="block text-ink-soft">{r.description.slice(0, 120)}</span>
+                  </span>
                 </Link>
-                <p className="text-ink-soft">{r.description.slice(0, 120)}</p>
               </li>
             ))}
           </ul>
@@ -144,7 +186,7 @@ async function StaffHome({ name }: { name: string }) {
       ) : null}
 
       <Card>
-        <SectionTitle action={<Link href="/project" className="font-semibold underline underline-offset-4">Project details</Link>}>
+        <SectionTitle action={<Link href="/project" className={sectionLink}>Project details</Link>}>
           Overall progress
         </SectionTitle>
         <ProgressBar value={s?.progress ?? 0} />
@@ -161,20 +203,25 @@ async function StaffHome({ name }: { name: string }) {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
-          <SectionTitle action={<Link href="/activities" className="font-semibold underline underline-offset-4">All activities</Link>}>
+          <SectionTitle action={<Link href="/activities" className={sectionLink}>All activities</Link>}>
             Delayed or past deadline
           </SectionTitle>
           {flagged.length ? (
-            <ul className="divide-y-2 divide-ink/10">
+            <ul className="divide-y divide-line">
               {flagged.map((a) => (
-                <li key={a.id} className="py-2">
-                  <Link href={`/activities/${a.id}`} className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold">{a.name}</span>
-                    <ActivityBadge status={a.status} />
+                <li key={a.id}>
+                  <Link href={`/activities/${a.id}`} className="-mx-2 flex items-start gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-concrete/70">
+                    <IconDot tone={a.status === "delayed" ? "signal" : "wait"}><ListChecks /></IconDot>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold">{a.name}</span>
+                        <ActivityBadge status={a.status} />
+                      </span>
+                      <span className="block text-ink-soft">
+                        Planned end {fmtDate(a.planned_end)} · {a.progress_pct}%{a.delay_reason ? ` · ${a.delay_reason}` : ""}
+                      </span>
+                    </span>
                   </Link>
-                  <p className="text-ink-soft">
-                    Planned end {fmtDate(a.planned_end)} · {a.progress_pct}%{a.delay_reason ? ` · ${a.delay_reason}` : ""}
-                  </p>
                 </li>
               ))}
             </ul>
@@ -184,18 +231,23 @@ async function StaffHome({ name }: { name: string }) {
         </Card>
 
         <Card>
-          <SectionTitle action={<Link href="/safety" className="font-semibold underline underline-offset-4">All reports</Link>}>
+          <SectionTitle action={<Link href="/safety" className={sectionLink}>All reports</Link>}>
             Safety reports needing attention
           </SectionTitle>
           {reports.length ? (
-            <ul className="divide-y-2 divide-ink/10">
+            <ul className="divide-y divide-line">
               {reports.map((r) => (
-                <li key={r.id} className="py-2">
-                  <Link href={`/safety/${r.id}`} className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold">{r.ref} · {label(r.type)}</span>
-                    <SafetyBadge status={r.status} />
+                <li key={r.id}>
+                  <Link href={`/safety/${r.id}`} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-concrete/70">
+                    <IconDot tone={r.status === "action_required" ? "signal" : "wait"}><TriangleAlert /></IconDot>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold">{r.ref} · {label(r.type)}</span>
+                        <SafetyBadge status={r.status} />
+                      </span>
+                      <span className="block truncate text-ink-soft">{r.location} · {fmtDateTime(r.created_at, tz)}</span>
+                    </span>
                   </Link>
-                  <p className="truncate text-ink-soft">{r.location} · {fmtDateTime(r.created_at, tz)}</p>
                 </li>
               ))}
             </ul>
@@ -208,7 +260,7 @@ async function StaffHome({ name }: { name: string }) {
       {s ? (
         <div className="grid gap-5 lg:grid-cols-2">
           <Card>
-            <SectionTitle action={<Link href="/attendance" className="font-semibold underline underline-offset-4">Daily list</Link>}>
+            <SectionTitle action={<Link href="/attendance" className={sectionLink}>Daily list</Link>}>
               Attendance today
             </SectionTitle>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -219,7 +271,7 @@ async function StaffHome({ name }: { name: string }) {
             </div>
             {s.pending_corrections > 0 ? (
               <p className="mt-3">
-                <Link href="/attendance/corrections" className="font-semibold underline underline-offset-4">
+                <Link href="/attendance/corrections" className={sectionLink}>
                   {s.pending_corrections} correction{s.pending_corrections === 1 ? "" : "s"} waiting for review
                 </Link>
               </p>
@@ -227,7 +279,7 @@ async function StaffHome({ name }: { name: string }) {
           </Card>
           {manager ? (
             <Card>
-              <SectionTitle action={<Link href="/safety" className="font-semibold underline underline-offset-4">Open the list</Link>}>
+              <SectionTitle action={<Link href="/safety" className={sectionLink}>Open the list</Link>}>
                 Safety summary
               </SectionTitle>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
