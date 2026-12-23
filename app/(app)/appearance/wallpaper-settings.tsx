@@ -7,7 +7,7 @@ interface Wallpaper { id: string; name: string; css: string }
 const KEY = "csm-wallpaper";
 
 const PRESETS: Wallpaper[] = [
-  { id: "default", name: "Default (light slate)", css: "#e6eaf0" },
+  { id: "default", name: "Default (light concrete)", css: "#eaf0f1" },
   { id: "white", name: "White", css: "#f8f9fb" },
   { id: "navy", name: "Navy gradient", css: "linear-gradient(160deg,#1f3a68 0%,#0d1b33 100%)" },
   { id: "slate", name: "Slate gradient", css: "linear-gradient(160deg,#cfd8e3 0%,#8fa1b8 100%)" },

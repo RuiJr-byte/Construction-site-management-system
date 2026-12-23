@@ -43,7 +43,7 @@ export default async function AdminUsersPage() {
               <th scope="col" className="px-3 py-2"><span className="sr-only">Edit</span></th>
             </tr>
           </thead>
-          <tbody className="divide-y-2 divide-ink/10">
+          <tbody className="divide-y divide-line">
             {people.map((p) => (
               <tr key={p.id}>
                 <th scope="row" className="px-3 py-2 font-semibold">{p.full_name}<span className="block text-sm font-normal text-ink-soft">{p.email}</span></th>
