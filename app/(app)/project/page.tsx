@@ -93,7 +93,7 @@ export default async function ProjectPage() {
         <Card>
           <SectionTitle>Milestones</SectionTitle>
           {milestones.length ? (
-            <ul className="divide-y-2 divide-ink/10">
+            <ul className="divide-y divide-line">
               {milestones.map((a) => (
                 <li key={a.id} className="py-2">
                   <Link href={`/activities/${a.id}`} className="flex flex-wrap items-center justify-between gap-2">
@@ -108,7 +108,7 @@ export default async function ProjectPage() {
         <Card>
           <SectionTitle>Upcoming deadlines</SectionTitle>
           {upcoming.length ? (
-            <ul className="divide-y-2 divide-ink/10">
+            <ul className="divide-y divide-line">
               {upcoming.map((a) => (
                 <li key={a.id} className="py-2">
                   <Link href={`/activities/${a.id}`} className="flex flex-wrap items-center justify-between gap-2">
@@ -122,7 +122,7 @@ export default async function ProjectPage() {
         <Card urgent={delayed.length > 0}>
           <SectionTitle>Delayed activities</SectionTitle>
           {delayed.length ? (
-            <ul className="divide-y-2 divide-ink/10">
+            <ul className="divide-y divide-line">
               {delayed.map((a) => (
                 <li key={a.id} className="py-2">
                   <Link href={`/activities/${a.id}`} className="font-semibold">{a.name}</Link>
@@ -135,7 +135,7 @@ export default async function ProjectPage() {
         <Card>
           <SectionTitle>Waiting to start</SectionTitle>
           {waiting.length ? (
-            <ul className="divide-y-2 divide-ink/10">
+            <ul className="divide-y divide-line">
               {waiting.map((a) => (
                 <li key={a.id} className="py-2">
                   <Link href={`/activities/${a.id}`} className="font-semibold">{a.name}</Link>

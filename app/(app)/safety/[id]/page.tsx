@@ -73,7 +73,7 @@ export default async function ReportPage({
         {actions.length === 0 ? (
           <p className="text-ink-soft">No follow-up action has been recorded yet. This does not mean the hazard has been dealt with.</p>
         ) : (
-          <ul className="divide-y-2 divide-ink/10">
+          <ul className="divide-y divide-line">
             {actions.map((a) => (
               <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>

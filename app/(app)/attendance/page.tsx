@@ -54,7 +54,7 @@ async function WorkerView() {
         [...byDay.entries()].map(([day, list]) => (
           <Card key={day}>
             <SectionTitle>{day}</SectionTitle>
-            <ul className="divide-y-2 divide-ink/10">
+            <ul className="divide-y divide-line">
               {list.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span className="font-semibold">
@@ -156,7 +156,7 @@ async function StaffView({ searchParams }: { searchParams: SP }) {
                 <th scope="col" className="px-3 py-2">Record</th>
               </tr>
             </thead>
-            <tbody className="divide-y-2 divide-ink/10">
+            <tbody className="divide-y divide-line">
               {rows.map((r) => (
                 <tr key={r.member_id}>
                   <th scope="row" className="px-3 py-2 font-semibold">

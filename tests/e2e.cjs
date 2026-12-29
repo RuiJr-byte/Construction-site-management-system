@@ -20,7 +20,8 @@ async function check(name, fn) {
   }
 }
 const eq = (a, b, msg) => { if (a !== b) throw new Error(`${msg ?? "expected"} ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
-const has = (text, part, msg) => { if (!text.includes(part)) throw new Error(`${msg ?? "missing"} "${part}" in "${text.slice(0, 200)}"`); };
+// Case-insensitive: headings are set in upper case with CSS, and innerText reports them that way.
+const has = (text, part, msg) => { if (!text.toLowerCase().includes(part.toLowerCase())) throw new Error(`${msg ?? "missing"} "${part}" in "${text.slice(0, 200)}"`); };
 
 async function login(browser, who, pw = PASSWORD) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -187,6 +188,7 @@ const expectPath = async (page, p, msg) => {
   });
   await check("report form validates required fields", async () => {
     await wp.goto(BASE + "/safety/new");
+    await wp.waitForSelector("main form"); // the form streams in after the shell
     await wp.evaluate(() => { document.querySelector("main form").noValidate = true; });
     await wp.click("button:has-text('Send report')");
     await wp.waitForSelector("main [role=alert]");

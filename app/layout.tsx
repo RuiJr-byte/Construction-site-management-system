@@ -13,6 +13,15 @@ const barlow = localFont({
   ],
 });
 
+const barlowCondensed = localFont({
+  variable: "--font-barlow-condensed",
+  display: "swap",
+  src: [
+    { path: "./fonts/barlow-condensed-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/barlow-condensed-700.woff2", weight: "700", style: "normal" },
+  ],
+});
+
 export const metadata: Metadata = {
   title: { default: "Site Manager", template: "%s · Site Manager" },
   description:
@@ -22,7 +31,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1d2733",
+  themeColor: "#1a5c6c",
 };
 
 // Applies the saved wallpaper (stored on this device only) before the page paints, so there is no flash.
@@ -30,7 +39,7 @@ const WALLPAPER_SCRIPT = `try{var w=JSON.parse(localStorage.getItem("csm-wallpap
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${barlow.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${barlow.variable} ${barlowCondensed.variable} h-full antialiased`}>
       <head><script dangerouslySetInnerHTML={{ __html: WALLPAPER_SCRIPT }} /></head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

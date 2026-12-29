@@ -6,7 +6,7 @@ const tone = { pending: "wait", approved: "go", rejected: "signal" } as const;
 
 export function CorrectionList({ items, tz }: { items: Correction[]; tz: string }) {
   return (
-    <ul className="divide-y-2 divide-ink/10">
+    <ul className="divide-y divide-line">
       {items.map((c) => (
         <li key={c.id} className="py-2">
           <div className="flex flex-wrap items-center justify-between gap-2">

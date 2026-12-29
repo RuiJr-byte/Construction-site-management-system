@@ -21,7 +21,7 @@ export function LoginForm({ next }: { next: string }) {
             type="button"
             onClick={() => setShow((s) => !s)}
             aria-pressed={show}
-            className="min-h-12 shrink-0 rounded-md border border-ink bg-paper px-3 font-semibold"
+            className="min-h-12 shrink-0 rounded-lg border border-ink/30 bg-paper px-3 font-semibold transition-colors hover:bg-steel-tint/60"
           >
             {show ? "Hide" : "Show"}
           </button>

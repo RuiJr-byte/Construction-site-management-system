@@ -33,7 +33,7 @@ export default async function CorrectionsPage() {
         {pending.length === 0 ? (
           <p className="text-ink-soft">No corrections are waiting.</p>
         ) : (
-          <ul className="divide-y-2 divide-ink/10">
+          <ul className="divide-y divide-line">
             {pending.map((c) => (
               <li key={c.id} className="py-3">
                 <p className="font-semibold">

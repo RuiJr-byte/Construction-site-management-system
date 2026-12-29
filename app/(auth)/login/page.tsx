@@ -24,11 +24,11 @@ async function Body({ searchParams }: { searchParams: Promise<{ next?: string; e
 export default function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
   return (
     <>
-      <h1 className="mb-4 font-display text-2xl font-bold">Sign in</h1>
+      <h1 className="mb-5 font-display text-2xl font-bold uppercase tracking-wide">Sign in</h1>
       <Suspense fallback={<p>Loading…</p>}>
         <Body searchParams={searchParams} />
       </Suspense>
-      <p className="mt-5 border-t-2 border-ink/10 pt-4 text-sm text-ink-soft">
+      <p className="mt-6 border-t border-line pt-4 text-sm text-ink-soft">
         Accounts are created by your project manager. You cannot sign up on your own.
       </p>
     </>
