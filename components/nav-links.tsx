@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Bell, Building2, ClipboardCheck, House, ListChecks, Palette, ScanLine, Settings, ShieldAlert,
+  Bell, Building2, CheckSquare, ClipboardCheck, FileText, House, ListChecks, Palette, ScanLine, Settings, ShieldAlert, Wrench,
   type LucideIcon,
 } from "lucide-react";
 import type { NavItem } from "@/lib/nav";
@@ -11,9 +11,12 @@ import type { NavItem } from "@/lib/nav";
 const icons: Record<string, LucideIcon> = {
   "/dashboard": House,
   "/attendance/scan": ScanLine,
+  "/tasks": CheckSquare,
   "/attendance": ClipboardCheck,
   "/project": Building2,
   "/activities": ListChecks,
+  "/equipment": Wrench,
+  "/reports": FileText,
   "/safety": ShieldAlert,
   "/notifications": Bell,
   "/admin": Settings,

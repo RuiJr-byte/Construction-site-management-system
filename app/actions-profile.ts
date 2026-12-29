@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCtx } from "@/lib/auth";
@@ -9,19 +10,23 @@ import { isUuid, str } from "@/lib/form";
 
 export async function updateProfile(_prev: FormState, fd: FormData): Promise<FormState> {
   const ctx = await getCtx();
+  const lang = str(fd, "preferred_language") === "pt" ? "pt" : "en";
   const supabase = await db();
   const { error } = await supabase
     .from("profiles")
     .update({
       phone: str(fd, "phone") || null,
+      preferred_language: lang,
       notify_safety: fd.get("notify_safety") === "on",
       notify_activities: fd.get("notify_activities") === "on",
       notify_attendance: fd.get("notify_attendance") === "on",
     })
     .eq("id", ctx.userId);
   if (error) return { error: friendlyError(error) };
+  const store = await cookies();
+  store.set("csm_lang", lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   revalidatePath("/", "layout");
-  return { ok: "Profile saved." };
+  return { ok: lang === "pt" ? "Perfil guardado." : "Profile saved." };
 }
 
 export async function changePassword(_prev: FormState, fd: FormData): Promise<FormState> {

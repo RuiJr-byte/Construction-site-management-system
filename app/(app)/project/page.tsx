@@ -4,8 +4,10 @@ import { redirect } from "next/navigation";
 import { getCtx, isStaff } from "@/lib/auth";
 import { db } from "@/lib/supabase";
 import { fmtDate, label, todayIn } from "@/lib/format";
-import type { Activity, Summary } from "@/lib/types";
-import { ActivityBadge, Badge, Card, Empty, PageHeader, ProgressBar, SectionTitle, Stat } from "@/components/ui";
+import type { Activity, SafetyReport, Summary } from "@/lib/types";
+import { ActivityBadge, Badge, Card, Empty, PageHeader, ProgressBar, SectionTitle, Stat, btn } from "@/components/ui";
+import { DistributionCharts, PlannedVsActualCard } from "@/components/project-charts";
+import { PrintButton } from "@/components/print-button";
 
 export const metadata: Metadata = { title: "Project" };
 
@@ -14,12 +16,14 @@ export default async function ProjectPage() {
   if (!isStaff(ctx.role)) redirect("/dashboard");
   const supabase = await db();
   const tz = ctx.project.timezone;
-  const [{ data: sum }, { data: acts }] = await Promise.all([
+  const [{ data: sum }, { data: acts }, { data: safRows }] = await Promise.all([
     supabase.rpc("project_summary", { p_project: ctx.project.id }),
     supabase.from("activities_view").select("*").order("planned_end", { ascending: true, nullsFirst: false }),
+    supabase.from("safety_reports_view").select("severity, status"),
   ]);
   const s = sum as Summary | null;
   const activities = (acts as Activity[] | null) ?? [];
+  const safetyReports = (safRows as Pick<SafetyReport, "severity" | "status">[] | null) ?? [];
   const today = todayIn(tz);
   const milestones = activities.filter((a) => a.is_milestone);
   const delayed = activities.filter((a) => a.status === "delayed");
@@ -38,7 +42,14 @@ export default async function ProjectPage() {
       <PageHeader
         title={p.name}
         subtitle={p.location ?? undefined}
-        actions={ctx.role === "manager" ? <Link href="/admin/project" className="font-semibold underline underline-offset-4">Edit project details</Link> : null}
+        actions={
+          <div className="no-print flex flex-wrap items-center gap-2">
+            <PrintButton label="Print / PDF report" />
+            {ctx.role === "manager" ? (
+              <Link href="/admin/project" className={btn.ghost}>Edit project details</Link>
+            ) : null}
+          </div>
+        }
       />
 
       <Card>
@@ -56,10 +67,12 @@ export default async function ProjectPage() {
       </Card>
 
       {s ? (
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid gap-5 lg:grid-cols-2">
           <Card>
-            <SectionTitle>Activities</SectionTitle>
-            <div className="grid grid-cols-2 gap-2">
+            <SectionTitle action={<Link href="/activities" className="text-sm font-semibold text-steel hover:underline">All activities</Link>}>
+              Activities
+            </SectionTitle>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               <Stat value={s.activities.total} name="Total" />
               <Stat value={s.activities.in_progress} name="In progress" />
               <Stat value={s.activities.completed} name="Completed" tone="go" />
@@ -69,8 +82,10 @@ export default async function ProjectPage() {
             </div>
           </Card>
           <Card>
-            <SectionTitle>Attendance today</SectionTitle>
-            <div className="grid grid-cols-2 gap-2">
+            <SectionTitle action={<Link href="/attendance" className="text-sm font-semibold text-steel hover:underline">Daily list</Link>}>
+              Attendance today
+            </SectionTitle>
+            <div className="grid grid-cols-2 gap-2.5">
               <Stat value={s.attendance.on_site} name="On site now" />
               <Stat value={s.attendance.expected} name="Expected" />
               <Stat value={s.attendance.late} name="Late" tone={s.attendance.late ? "wait" : undefined} />
@@ -78,16 +93,48 @@ export default async function ProjectPage() {
             </div>
           </Card>
           <Card>
-            <SectionTitle>Safety reports</SectionTitle>
-            <div className="grid grid-cols-2 gap-2">
+            <SectionTitle action={<Link href="/equipment" className="text-sm font-semibold text-steel hover:underline">All equipment</Link>}>
+              Equipment
+            </SectionTitle>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Stat value={s.equipment?.available ?? 0} name="Available" tone="go" />
+              <Stat value={s.equipment?.in_use ?? 0} name="In use" />
+              <Stat value={s.equipment?.under_maintenance ?? 0} name="Under maintenance" tone={s.equipment?.under_maintenance ? "wait" : undefined} />
+              <Stat value={s.equipment?.out_of_service ?? 0} name="Out of service" tone={s.equipment?.out_of_service ? "signal" : undefined} />
+            </div>
+          </Card>
+          <Card>
+            <SectionTitle action={<Link href="/safety" className="text-sm font-semibold text-steel hover:underline">All reports</Link>}>
+              Safety reports
+            </SectionTitle>
+            <div className="grid grid-cols-2 gap-2.5">
               <Stat value={s.safety.open} name="Open" tone={s.safety.open ? "wait" : undefined} />
-              <Stat value={s.safety.urgent_open} name="High or critical, open" tone={s.safety.urgent_open ? "signal" : undefined} />
+              <Stat value={s.safety.urgent_open} name="High or critical" tone={s.safety.urgent_open ? "signal" : undefined} />
               <Stat value={s.safety.action_required} name="Action required" />
               <Stat value={s.safety.resolved} name="Resolved" tone="go" />
             </div>
           </Card>
         </div>
       ) : null}
+
+      <PlannedVsActualCard activities={activities} today={today} actualOverall={s?.progress ?? 0} />
+
+      {s ? <DistributionCharts summary={s} safetyReports={safetyReports} /> : null}
+
+      <Card className="no-print">
+        <SectionTitle>Downloadable CSV &amp; printable reports</SectionTitle>
+        <p className="mb-3 text-sm text-ink-soft">
+          Download structured spreadsheets for project audits or print this overview directly to PDF.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <a href="/api/export?type=activities" className={btn.ghost}>Activities &amp; milestones CSV</a>
+          <a href={`/api/export?type=attendance&date=${today}`} className={btn.ghost}>Today&apos;s attendance CSV</a>
+          <a href={`/api/export?type=attendance_month&month=${today.slice(0, 7)}`} className={btn.ghost}>Monthly attendance log CSV</a>
+          <a href="/api/export?type=equipment" className={btn.ghost}>Equipment register CSV</a>
+          <a href="/api/export?type=safety" className={btn.ghost}>Safety incidents CSV</a>
+          <a href="/api/export?type=daily_reports" className={btn.ghost}>Daily site reports CSV</a>
+        </div>
+      </Card>
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>

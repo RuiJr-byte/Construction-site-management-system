@@ -19,7 +19,13 @@ const SEVERITIES: [string, string, string][] = [
 
 export function ReportForm({ defaultTime }: { defaultTime: string }) {
   return (
-    <ActionForm action={submitReport}>
+    <ActionForm
+      action={submitReport}
+      offlineQueue={{
+        kind: "safety_report",
+        summary: (fd) => `Safety report (${String(fd.get("severity") || "medium")}) · ${String(fd.get("location") || "Site")}`,
+      }}
+    >
       <fieldset>
         <legend className="mb-1 font-semibold">What kind of report is it?</legend>
         <div className="grid grid-cols-2 gap-2">

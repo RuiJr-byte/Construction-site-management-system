@@ -104,6 +104,7 @@ async function StaffView({ searchParams }: { searchParams: SP }) {
         title="Attendance"
         subtitle={`${fmtDay(date + "T12:00:00Z", "UTC")} · late means checked in after ${ctx.project.work_start.slice(0, 5)}`}
         actions={<>
+          <a href={`/api/export?type=attendance&date=${date}`} className={btn.ghost}>Export CSV</a>
           <LinkButton href="/attendance/corrections">Corrections</LinkButton>
           <LinkButton href="/attendance/correct">Request a correction</LinkButton>
         </>}

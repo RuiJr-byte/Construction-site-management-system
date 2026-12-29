@@ -32,7 +32,11 @@ export default async function ActivitiesPage({ searchParams }: { searchParams: P
       <PageHeader
         title="Activities"
         subtitle="Open an activity to update its progress."
-        actions={<LinkButton href="/activities/new" variant="primary">Add activity</LinkButton>}
+        actions={<>
+          <a href="/api/export?type=activities" className={btn.ghost}>Export CSV</a>
+          <LinkButton href="/tasks">Worker tasks</LinkButton>
+          <LinkButton href="/activities/new" variant="primary">Add activity</LinkButton>
+        </>}
       />
 
       <form method="get" className="flex flex-wrap items-end gap-2" role="search">

@@ -7,12 +7,14 @@ const EXT: Record<string, string> = {
   "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif", "image/gif": "gif",
 };
 
+export type PhotoKind = "progress" | "safety" | "equipment" | "daily";
+
 /**
  * Upload an optional photo to the private "photos" bucket.
  * Path = <project_id>/<kind>/<random>.<ext>. Returns { path: null } when no photo was chosen.
  */
 export async function uploadPhoto(
-  supabase: SupabaseClient, projectId: string, kind: "progress" | "safety", value: FormDataEntryValue | null,
+  supabase: SupabaseClient, projectId: string, kind: PhotoKind, value: FormDataEntryValue | null,
 ): Promise<{ path: string | null; error?: string }> {
   if (!(value instanceof File) || value.size === 0) return { path: null };
   if (!value.type.startsWith("image/") || !EXT[value.type]) {
@@ -25,8 +27,31 @@ export async function uploadPhoto(
   return { path };
 }
 
+/** Upload up to `maxCount` optional photos, rolling back already-uploaded files on failure. */
+export async function uploadPhotos(
+  supabase: SupabaseClient, projectId: string, kind: PhotoKind, values: FormDataEntryValue[], maxCount = 4,
+): Promise<{ paths: string[]; error?: string }> {
+  const files = values.filter((v): v is File => v instanceof File && v.size > 0);
+  if (files.length === 0) return { paths: [] };
+  if (files.length > maxCount) return { paths: [], error: `You can attach up to ${maxCount} photos at once.` };
+  const paths: string[] = [];
+  for (const file of files) {
+    const res = await uploadPhoto(supabase, projectId, kind, file);
+    if (res.error) {
+      await Promise.all(paths.map((p) => removePhoto(supabase, p)));
+      return { paths: [], error: res.error };
+    }
+    if (res.path) paths.push(res.path);
+  }
+  return { paths };
+}
+
 export async function removePhoto(supabase: SupabaseClient, path: string | null) {
   if (path) await supabase.storage.from("photos").remove([path]).catch(() => {});
+}
+
+export async function removePhotos(supabase: SupabaseClient, paths: string[]) {
+  if (paths.length) await supabase.storage.from("photos").remove(paths).catch(() => {});
 }
 
 /** Short-lived links so private photos can be shown to the people allowed to see them. */

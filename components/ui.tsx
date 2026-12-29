@@ -170,6 +170,16 @@ export const AttendanceBadge = ({ status }: { status: keyof typeof attTone }) =>
   <Badge tone={attTone[status]}>{label(status)}</Badge>
 );
 
+const equipTone = { available: "go", in_use: "info", under_maintenance: "wait", out_of_service: "signal" } as const;
+export const EquipmentBadge = ({ status }: { status: keyof typeof equipTone }) => (
+  <Badge tone={equipTone[status]}>{label(status)}</Badge>
+);
+
+const taskTone = { assigned: "wait", in_progress: "info", done: "go" } as const;
+export const TaskBadge = ({ status }: { status: keyof typeof taskTone }) => (
+  <Badge tone={taskTone[status]}>{label(status)}</Badge>
+);
+
 export function ProgressBar({ value, tone = "ink" }: { value: number; tone?: "ink" | "signal" | "go" }) {
   const fill = { ink: "bg-steel", signal: "bg-signal", go: "bg-go" }[tone];
   return (
@@ -188,9 +198,9 @@ export function ProgressBar({ value, tone = "ink" }: { value: number; tone?: "in
 export function Stat({ value, name, tone }: { value: ReactNode; name: string; tone?: "signal" | "wait" | "go" }) {
   const color = tone === "signal" ? "text-signal" : tone === "wait" ? "text-wait" : tone === "go" ? "text-go" : "";
   return (
-    <div className="rounded-lg bg-concrete/70 px-3 py-2.5">
+    <div className="min-w-0 rounded-lg bg-concrete/70 px-3 py-2.5">
       <div className={`font-display text-[2rem] font-bold leading-none tabular-nums ${color}`}>{value}</div>
-      <div className="mt-1 text-sm leading-snug text-ink-soft">{name}</div>
+      <div className="mt-1 break-words text-sm leading-snug text-ink-soft">{name}</div>
     </div>
   );
 }

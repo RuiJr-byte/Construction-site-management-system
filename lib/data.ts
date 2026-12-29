@@ -16,6 +16,9 @@ export const getMembers = cache(async (): Promise<Member[]> => {
 export function notificationHref(kind: string | null, id: string | null, staff: boolean): string {
   if (kind === "safety_report" && id) return `/safety/${id}`;
   if (kind === "activity" && id) return `/activities/${id}`;
+  if (kind === "equipment" && id) return `/equipment/${id}`;
+  if (kind === "daily_report" && id) return `/reports/${id}`;
+  if (kind === "task") return "/tasks";
   if (kind === "correction") return staff ? "/attendance/corrections" : "/attendance";
   if (kind === "attendance") return "/attendance";
   return "/notifications";

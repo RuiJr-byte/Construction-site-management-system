@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Site Manager">
+  <rect width="128" height="128" rx="28" fill="#1a5c6c"/>
+  <rect y="108" width="128" height="20" fill="#f4b400"/>
+  <path d="M26 74c0-21 17-38 38-38s38 17 38 38v4H26v-4z" fill="#f4b400"/>
+  <rect x="58" y="30" width="12" height="28" rx="4" fill="#10262e"/>
+  <rect x="18" y="76" width="92" height="10" rx="5" fill="#fcfdfd"/>
+</svg>

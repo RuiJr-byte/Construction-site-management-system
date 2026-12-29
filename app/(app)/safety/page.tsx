@@ -37,7 +37,10 @@ export default async function SafetyPage({ searchParams }: { searchParams: Promi
       <PageHeader
         title={staff ? "Safety reports" : "My safety reports"}
         subtitle={staff ? "All reports on this project, urgent ones first." : "Reports you made and where they stand."}
-        actions={<LinkButton href="/safety/new" variant="primary">Report a hazard</LinkButton>}
+        actions={<>
+          {staff ? <a href="/api/export?type=safety" className={btn.ghost}>Export CSV</a> : null}
+          <LinkButton href="/safety/new" variant="primary">Report a hazard</LinkButton>
+        </>}
       />
       <SafetyReminder />
 

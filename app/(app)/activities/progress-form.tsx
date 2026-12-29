@@ -36,7 +36,14 @@ export function ProgressForm({
   }
 
   return (
-    <ActionForm action={updateProgress} resetOnSuccess={false}>
+    <ActionForm
+      action={updateProgress}
+      resetOnSuccess={false}
+      offlineQueue={{
+        kind: "progress_update",
+        summary: (fd) => `Activity progress (${String(fd.get("progress") || 0)}% · ${String(fd.get("status") || "in_progress")})`,
+      }}
+    >
       <input type="hidden" name="id" value={id} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Status" htmlFor="status">
